@@ -18,7 +18,7 @@ export const PlayDefensePage = () => (
       #introScreen { background:linear-gradient(180deg,#0a0a2e 0%,#1a0a3e 50%,#0a0a14 100%); text-align:center; padding:20px; overflow-y:auto; }
       .intro-tooth { font-size:80px; animation:floatTooth 3s ease-in-out infinite; margin-bottom:12px; filter:drop-shadow(0 0 30px rgba(201,168,118,0.5)); }
       @keyframes floatTooth { 0%,100%{transform:translateY(0);} 50%{transform:translateY(-15px);} }
-      .intro-title { font-size:2.2rem; font-weight:900; background:linear-gradient(135deg,#c9a876,#ec4899,#7c3aed); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; margin-bottom:6px; letter-spacing:-0.02em; }
+      .intro-title { margin-top:0; padding-bottom:0; line-height:1.5; font-size:2.2rem; font-weight:900; background:linear-gradient(135deg,#c9a876,#ec4899,#7c3aed); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; margin-bottom:6px; letter-spacing:-0.02em; }
       .intro-sub { font-size:0.9rem; color:rgba(255,255,255,0.5); margin-bottom:24px; }
       .intro-badge { display:inline-flex; align-items:center; gap:6px; background:rgba(201,168,118,0.12); border:1px solid rgba(201,168,118,0.3); border-radius:20px; padding:5px 14px; font-size:0.7rem; color:#c9a876; font-weight:700; margin-bottom:20px; }
       .intro-enemies { display:flex; gap:10px; justify-content:center; margin-bottom:24px; flex-wrap:wrap; }
@@ -79,7 +79,7 @@ export const PlayDefensePage = () => (
     {/* 인트로 */}
     <div class="screen active" id="introScreen">
       <div class="intro-tooth">🛡️</div>
-      <div class="intro-title">치석 디펜스</div>
+      <h1 class="intro-title">치석 디펜스</h1>
       <div class="intro-sub">스케일러로 치석을 격추하라!</div>
       <div class="intro-badge"><i class="fas fa-tooth"></i> 대구365치과 · 365일 진료중</div>
 

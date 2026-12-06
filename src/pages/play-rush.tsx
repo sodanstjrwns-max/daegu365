@@ -19,7 +19,7 @@ export const PlayRushPage = () => (
       #introScreen{background:linear-gradient(180deg,#87CEEB 0%,#FFE5B4 50%,#FFD8A8 100%);text-align:center;padding:20px;overflow-y:auto;}
       .intro-char{font-size:80px;animation:bounceChar 1s ease-in-out infinite;filter:drop-shadow(0 4px 20px rgba(0,0,0,0.2));}
       @keyframes bounceChar{0%,100%{transform:translateY(0);}50%{transform:translateY(-20px);}}
-      .intro-title{font-size:2.4rem;font-weight:900;background:linear-gradient(135deg,#c9a876,#ec4899,#f59e0b);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:4px;letter-spacing:-0.02em;}
+      .intro-title{margin-top:0;padding-bottom:0;line-height:1.5;font-size:2.4rem;font-weight:900;background:linear-gradient(135deg,#c9a876,#ec4899,#f59e0b);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:4px;letter-spacing:-0.02em;}
       .intro-sub{font-size:0.9rem;color:rgba(0,0,0,0.5);margin-bottom:18px;font-weight:600;}
       .intro-badge{display:inline-flex;align-items:center;gap:6px;background:rgba(201,168,118,0.18);border:1px solid rgba(201,168,118,0.4);border-radius:20px;padding:5px 14px;font-size:0.7rem;color:#8b6914;font-weight:700;margin-bottom:16px;}
       .intro-enemies{display:flex;gap:10px;justify-content:center;margin-bottom:18px;flex-wrap:wrap;}
@@ -83,7 +83,7 @@ export const PlayRushPage = () => (
     {/* 인트로 */}
     <div class="screen active" id="introScreen">
       <div class="intro-char">🦷</div>
-      <div class="intro-title">365 RUSH</div>
+      <h1 class="intro-title">365 RUSH</h1>
       <div class="intro-sub">30초 안에 얼마나 갈 수 있어?</div>
       <div class="intro-badge"><i class="fas fa-running"></i> 대구365치과 · 무한 러너</div>
 
