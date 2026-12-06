@@ -555,6 +555,9 @@ export const renderer = jsxRenderer(({
   const naverVerify = nv || env.NAVER_SITE_VERIFICATION || ''
   const googleVerify = gv || env.GOOGLE_SITE_VERIFICATION || ''
   const msVerify = mv || env.MS_SITE_VERIFICATION || ''
+  // 관리자 화면(/admin, /admin/*, 로그인 포함)에는 Clarity(화면 녹화)를 넣지 않는다 — 상담 내역 녹화 방지 (2026-12-06)
+  const reqPath: string = c?.req?.path || ''
+  const isAdminPath = reqPath === '/admin' || reqPath.startsWith('/admin/')
 
   // fullTitle: 병원명이 이미 들어간 제목(예: '수성구에서 대구365치과 가는 길·…') — 접미사 없이 그대로 쓴다
   // 2026-10-14: title 에 이미 ' | 대구365치과' 가 붙어 오면 다시 붙이지 않는다 (진료 상세 '… | 대구365치과 | 대구365치과' 중복 원인)
@@ -684,7 +687,7 @@ export const renderer = jsxRenderer(({
       {/* GA4 */}
       <script async src="https://www.googletagmanager.com/gtag/js?id=G-ZLNLY4JWXR"></script>
       <script dangerouslySetInnerHTML={{ __html: "window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-ZLNLY4JWXR',{anonymize_ip:true});" }} />
-      <script dangerouslySetInnerHTML={{ __html: '(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,"clarity","script","yc7wel27et");' }} />
+      {!isAdminPath && <script dangerouslySetInnerHTML={{ __html: '(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,"clarity","script","yc7wel27et");' }} />}
       <script defer src="https://pf-dashboard-2nt.pages.dev/beacon.js"></script>
       {/* Tailwind 빌드 CSS: CDN이 마지막에 주입하던 유틸리티 우선순위를 유지하려고 head 끝에서 로드. ?v= 는 내용 해시(css:build 가 자동 갱신) */}
       <link rel="stylesheet" href={`/static/tailwind.css?v=${TAILWIND_CSS_VERSION}`} />
