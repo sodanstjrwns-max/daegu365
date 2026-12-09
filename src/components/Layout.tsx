@@ -515,9 +515,10 @@ export const Navbar = () => (
             <i class="fas fa-calendar-check text-brown-700 text-[11px]"></i>
             <span class="text-[11px] tracking-[0.25em] text-brown-700 font-bold">예약/상담</span>
           </div>
-          <h2 id="consultModalTitle" class="display text-3xl sm:text-4xl md:text-[2.6rem] font-black tracking-tight text-brown-950 leading-tight">
+          {/* 떠 있는 예약 패널의 제목 — 문서 제목이 아니므로 h2 대신 div (h1 보다 먼저 나오던 문제, 모양은 클래스가 전부 정함) */}
+          <div id="consultModalTitle" class="display text-3xl sm:text-4xl md:text-[2.6rem] font-black tracking-tight text-brown-950 leading-tight">
             편리한 <span class="t-gold">예약 · 상담</span>
-          </h2>
+          </div>
           <p class="mt-3 text-sm sm:text-[15px] text-brown-700">
             365일 진료 — 온라인, 전화, 카카오톡으로 편하게 예약하세요
           </p>
@@ -985,7 +986,8 @@ export const ComparisonTable = ({ title, headers, rows, caption }: {
   caption?: string
 }) => (
   <div class="my-10 fade-in">
-    {title && <h3 class="display text-xl lg:text-2xl font-black text-brown-900 mb-4 tracking-tight">{title}</h3>}
+    {/* 비교 표는 자기 section 을 가진 독립 구역 — h1 바로 다음에 h3 로 건너뛰던 것을 h2 로 (모양은 클래스가 전부 정함) */}
+    {title && <h2 class="display text-xl lg:text-2xl font-black text-brown-900 mb-4 tracking-tight">{title}</h2>}
     <div class="overflow-x-auto rounded-2xl border border-brown-200/60 shadow-card">
       {/* PPT 모바일 슬라이드 325 — 모바일에서 셀 글자가 세로로 한 자씩 격리되지 않도록 최소 폭 확보(가로 스크롤) */}
       <table class="w-full min-w-[640px] text-sm bg-ivory">

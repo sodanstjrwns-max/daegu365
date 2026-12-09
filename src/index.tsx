@@ -560,6 +560,13 @@ const fitDesc = (parts: Array<string | null | undefined>, max = 155): string => 
   return (sp >= 70 ? cut.slice(0, sp) : cut.slice(0, max - 1)).replace(/[\s,·—-]+$/, '') + '…'
 }
 
+// <title> 가 65자를 넘지 않게: 긴 것부터 차례로 보고 처음 들어맞는 후보를 쓴다(뒤쪽 꼬리부터 줄임, 앞쪽 핵심어 유지). 병원명 접미사 10자 포함 기준.
+const fitTitle = (cands: string[], max = 65): string => {
+  const room = max - ` | ${SITE.name}`.length
+  for (const t of cands) if (t.length <= room) return t
+  return cands[cands.length - 1].slice(0, room - 1).replace(/[\s,·—-]+$/, '') + '…'
+}
+
 // ============ Public pages ============
 app.get('/', async (c) => {
   // B1 리치 스키마 — 홈 노출 타입 8종+ (Dentist·WebSite·BreadcrumbList + 아래 추가)
@@ -627,7 +634,7 @@ app.get('/', async (c) => {
 
 app.get('/mission', (c) => c.render(<MissionPage />, {
   title: '병원 미션',
-  description: '치과가 무서웠던 한 의사의 다짐 — 치과 진입의 허들을 낮추고 경험의 혁신을 이룩한다.',
+  description: '대구365치과의 미션. 치과가 무서웠던 한 의사의 다짐에서 시작해, 치과를 두려워하는 환자가 불안 없이 병원 문을 열 수 있도록 진입의 허들을 낮추고 치과 경험의 혁신을 이룩한다는 목표를 소개합니다.',
   canonical: 'https://daegu365dc.kr/mission',
   ogImage: ogUrl.default('치과의 진입 허들을', '낮추는 일.'),
   breadcrumb: [
@@ -723,7 +730,11 @@ app.get('/doctors/:slug', async (c) => {
   return c.render(
     <DoctorDetailPage doctor={doctor} treatments={treatments.results as any} cases={cases.results as any} allDoctors={allDoctors.results as any} />, {
       title: `${doctor.name} ${doctor.position}`,
-      description: `${doctor.name} ${doctor.position}. ${(doctor.philosophy || '').replace(/[—ㅡ–]/g, ' ').replace(/\s{2,}/g, ' ').substring(0,140)}`,
+      description: fitDesc([
+        `${doctor.name} ${doctor.position}.`,
+        (doctor.philosophy || '').replace(/[—ㅡ–]/g, ' ').replace(/\s{2,}/g, ' '),
+        NAP_DESC
+      ], 150),
       canonical: `https://daegu365dc.kr/doctors/${slug}`,
       ogImage: ogUrl.doctor(doctor.name, doctor.position || '', specialty || undefined),
       ogType: 'profile',
@@ -766,7 +777,11 @@ app.get('/treatments', async (c) => {
   }
   return c.render(<TreatmentsListPage treatments={r.results as any} />, {
     title: '진료 안내',
-    description: '대구365치과의 전체 진료 과목. 수면임플란트·라미네이트·인비절라인 3대 핵심 진료.',
+    description: fitDesc([
+      '대구365치과의 전체 진료 과목 안내. 수면임플란트·라미네이트·인비절라인 3대 핵심 진료.',
+      (r.results || []).length ? `진료 과목: ${(r.results as any[]).slice(0, 8).map((t: any) => t.name).join(', ')} 등 ${(r.results as any[]).length}개.` : '',
+      NAP_DESC
+    ], 150),
     canonical: 'https://daegu365dc.kr/treatments',
     ogImage: ogUrl.default('진료 안내', '평생 가는 치료.'),
     breadcrumb: [
@@ -1236,7 +1251,12 @@ app.get('/treatments/:slug', async (c) => {
       cases={cases.results as any}
       dictTerms={dictTerms.results as any}
     />, {
-      fullTitle: regionFullTitle(`${treatment.name} - ${treatment.tagline || ''}`),
+      // 65자를 넘으면 지역 꼬리('대구 북구')부터 줄인다 (앞쪽 진료명 유지)
+      fullTitle: (() => {
+        const t = `${treatment.name} - ${treatment.tagline || ''}`.trim()
+        const cands = [regionFullTitle(t), `${t} | ${SITE.name}`, regionFullTitle(treatment.name)]
+        return cands.find((x) => x.length <= 65) || cands[2]
+      })(),
       description: fitDesc([
         `${treatment.short_desc} — 대구365치과 ${treatment.name} 전문 진료.`,
         TLDR_BY_SLUG[slug]?.summary,
@@ -1314,7 +1334,7 @@ app.get('/before-after', async (c) => {
       isLoggedIn={!!session}
     />, {
       title: '비포애프터 — 실제 치료 사례',
-      description: '대구365치과 실제 치료 사례. 수면임플란트, 라미네이트, 인비절라인 등 검증된 결과.',
+      description: '대구365치과 의료진이 직접 치료한 실제 사례 모음. 수면임플란트·라미네이트·인비절라인 등 진료별·담당 원장별로 치료 전 사진과 치료 기간을 확인할 수 있습니다. 치료 결과는 구강 상태에 따라 개인마다 다를 수 있습니다.',
       canonical: 'https://daegu365dc.kr/before-after',
       ogImage: ogUrl.beforeAfter('실제 치료 사례', '검증된 결과'),
       breadcrumb: [
@@ -1355,9 +1375,13 @@ app.get('/before-after/:id', async (c) => {
     '치료 결과는 구강 상태에 따라 개인마다 다를 수 있습니다.',
   ].filter(Boolean).join(' ')
   // description fallback 강화
-  const autoDesc = item.meta_description
-    || item.description?.substring(0, 155)
-    || `${item.title} — ${caseSummary}`
+  // 저장된 설명이 70자에 못 미치면 저장된 구조 필드로 만든 요약(화면의 사례 요약과 같은 문장)을 이어 붙인다 — 지어낸 문구 없음
+  const storedDesc = String(item.meta_description || item.description || '').replace(/\s+/g, ' ').trim()
+  const autoDesc = fitDesc([
+    storedDesc && !/[.!?…]$/.test(storedDesc) ? `${storedDesc}.` : storedDesc,
+    `${item.title} — ${caseSummary}`,
+    '대구 북구 침산동 대구365치과 비포애프터 사례.'
+  ], 150)
   // 같은 진료 칼럼 (사례 ↔ 칼럼 내부 링크)
   const caseGroup = item.treatment_slug ? treatmentGroup(item.treatment_slug) : []
   const allPosts = ((await c.env.DB.prepare('SELECT slug, title FROM blog_posts WHERE is_published=1 ORDER BY created_at DESC').all()).results || []) as any[]
@@ -1387,7 +1411,11 @@ app.get('/before-after/:id', async (c) => {
 
   return c.render(
     <BeforeAfterDetailPage item={{...item, before_alt: beforeAlt, after_alt: afterAlt}} doctor={doctor} treatment={treatment} isLoggedIn={!!session} summary={caseSummary} relatedPosts={relatedPosts} />, {
-      title: `${item.title}${caseSuffix}${item.title.includes(treatmentLabel) ? ' 사례' : ` — ${treatmentLabel} 사례`}${period ? `, ${period}` : ''}`,
+      title: fitTitle([
+        `${item.title}${caseSuffix}${item.title.includes(treatmentLabel) ? ' 사례' : ` — ${treatmentLabel} 사례`}${period ? `, ${period}` : ''}`,
+        `${item.title}${caseSuffix}${item.title.includes(treatmentLabel) ? ' 사례' : ` — ${treatmentLabel} 사례`}`,
+        `${item.title}${caseSuffix} 사례`,
+      ]),
       description: autoDesc,
       keywords: autoKeywords,
       canonical: `https://daegu365dc.kr/before-after/${id}`,
@@ -1440,7 +1468,11 @@ app.get('/blog', async (c) => {
   const rows = (posts.results as any[]) || []
   return c.render(<BlogListPage posts={rows as any} doctors={doctors.results as any} page={page} totalPages={totalPages} />, {
     title: page > 1 ? `블로그 · 의료진 칼럼 (${page}페이지)` : '블로그 · 의료진 칼럼',
-    description: `대구365치과 의료진이 직접 쓰는 치과 칼럼과 건강 이야기.${page > 1 ? ` ${page}페이지` : ''}`,
+    description: fitDesc([
+      `대구365치과 의료진이 직접 쓰는 치과 칼럼과 건강 이야기.${page > 1 ? ` ${page}페이지.` : ''}`,
+      rows.length ? `이 페이지의 글: ${rows.slice(0, 2).map((r: any) => r.title).join(' / ')}` : '',
+      NAP_DESC
+    ], 150),
     canonical: `https://daegu365dc.kr${listPath}`,
     ...(rows.length === 0 && page > 1 ? { robots: 'noindex, follow' } : {}),
     ogImage: ogUrl.default('의료진 칼럼', '직접 쓰는 치과 이야기.'),
@@ -1597,7 +1629,7 @@ app.get('/blog/:slug', async (c) => {
 app.get('/notices', async (c) => {
   const r = await c.env.DB.prepare('SELECT * FROM notices WHERE is_published=1 ORDER BY is_main DESC, id DESC').all()
   return c.render(<NoticeListPage notices={r.results as any} />, {
-    title: '공지사항',
+    fullTitle: regionFullTitle('공지사항'),
     canonical: 'https://daegu365dc.kr/notices',
     ogImage: ogUrl.default('공지사항', '대구365치과 안내.'),
     breadcrumb: [
@@ -1974,8 +2006,8 @@ app.get('/privacy', (c) => {
 })
 
 app.get('/hours', (c) => c.render(<HoursPage />, {
-  title: '진료시간',
-  description: '대구365치과 진료시간. 월·목 09:30~21:00 야간진료, 주말도 진료. 365일 연중 환자 곁에.',
+  fullTitle: regionFullTitle('진료시간'),
+  description: '대구365치과 진료시간 안내. 월·목 09:30~21:00 야간진료, 화·수·금 09:30~18:30, 토·일 09:30~17:00 주말 진료. 대구 북구 침산로 148 엠브로스퀘어 7층, 전화 053-357-0365.',
   canonical: 'https://daegu365dc.kr/hours',
   breadcrumb: [
     { name: '홈', url: '/' },
