@@ -19,6 +19,7 @@ import { RegionsHubPage, REGIONS_HUB_TITLE, REGIONS_HUB_DESC, REGIONS_HUB_FAQS, 
 import { REGION_PAGES, REGION_PAGES_DATE, hasRegionPage, regionTitleParts, regionAreaName, type RegionPage } from './data/region-pages'
 import { REGION_CARDS_DATE, REGION_CARD_BY_SLUG, regionCardImages, regionCardsItemList, RegionHeroImage } from './lib/region-cards'
 import { isGoogleCrawler, isGoogleHiddenPath, GOOGLE_HIDE_HEADER } from './lib/google-hide'
+import { installGoogleSitemap } from './lib/google-sitemap'
 import { DICT_ENRICHED, DICT_ALIAS_REDIRECTS, ENRICHED_DATE, isDictAlias, isDictIndexable, dictAliasNames, dictLastmod, dictCodeDate, applyDictOverride, applyDictOverrides, DICT_OVERRIDES, DICT_REVISED_DATE } from './data/dictionary-enriched'
 
 // Pages
@@ -71,6 +72,9 @@ import {
 } from './pages/admin'
 
 const app = new Hono<{ Bindings: Bindings }>()
+
+// 구글용 사이트맵 정리 (2026-12-09) — 구글 크롤러에는 가린 주소를 뺀 사이트맵, /sitemap-cleanup.xml 은 서치 콘솔 제출용. 설명은 lib/google-sitemap.ts
+installGoogleSitemap(app, { isCrawler: isGoogleCrawler, isHidden: isGoogleHiddenPath, hiddenSince: '2026-11-10' })
 
 // 구글 전용 검색 제외 — 맨 바깥 미들웨어(다른 미들웨어가 X-Robots-Tag 를 다 정한 뒤 마지막에 실행).
 // 구글 크롤러 + 대상 구역 + 200 HTML 일 때만 X-Robots-Tag 를 'googlebot: noindex' 로 교체한다.
